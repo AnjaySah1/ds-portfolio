@@ -1,6 +1,10 @@
 #ifndef GRAPH_H
 #define GRAPH_H
 
+#include <limits>
+#include <algorithm>
+#include "MinHeap.h"
+
 #include <vector>
 #include <string>
 #include <queue>
@@ -10,6 +14,13 @@
 struct Edge {
     int to;
     double weight;
+};
+
+// What goes into the MinHeap: smaller distance comes out first.
+struct QueueItem {
+    double dist;
+    int vertex;
+    bool operator<(const QueueItem& other) const { return dist < other.dist; }
 };
 
 class Graph {
@@ -121,6 +132,60 @@ public:
 	 if (size() <= 1) return true;
 	 return (int)bfs(0).size() == size();
      }
+
+
+     // Dijkstra: shortest distance from start to every vertex.
+     // Unreachable vertices get infinity. prev[v] is the vertex before v on the shortest path (-1 for start and for unreachable vertices).
+     std::vector<double> dijkstra(int start, std::vector<int>& prev) const {
+	checkId(start);
+	const double INF = std::numeric_limits<double>::infinity();
+	std::vector<double> dist(size(), INF);
+	prev.assign(size(), -1);
+
+	MinHeap<QueueItem> heap;
+	dist[start] = 0.0;
+	heap.insert({0.0, start});
+
+	while (!heap.isEmpty()) {
+	    QueueItem cur = heap.extractMin();
+	    if (cur.dist > dist[cur.vertex]) continue;	// stale entry, a shorter one was already used
+
+	    for (const Edge& e : adj[cur.vertex]) {
+		double newDist = cur.dist + e.weight;
+		if (newDist < dist[e.to]) {
+		    dist[e.to] = newDist;
+		    prev[e.to] = cur.vertex;
+		    heap.insert({newDist, e.to});
+		}
+	    }
+	}
+	return dist;
+     }
+
+     // version that only returns distances.
+     std::vector<double> dijkstra(int start) const {
+	std::vector<int> prev;
+	return dijkstra(start, prev);
+     }
+
+
+     // Path from one vertex to another as a list of vertex ids, plus the total distance.
+     // If there is no path, returns an empty list and sets totalDistance to infinity.
+     std::vector<int> shortestPath(int from, int to, double& totalDistance) const {
+	 checkId(to);
+	 std::vector<int> prev;
+	 std::vector<double> dist = dijkstra(from, prev);
+
+	 std::vector<int> path;
+	 if (dist[to] == std::numeric_limits<double>::infinity()) {
+	     totalDistance = dist[to];
+	     return path;
+	 }
+	 for (int v = to; v != -1; v = prev[v]) path.push_back(v);
+	 std::reverse(path.begin(), path.end());
+	 totalDistance = dist[to];
+	 return path;
+      }
 
 private:
     std::vector<std::string> names;

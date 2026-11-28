@@ -1,3 +1,4 @@
+#include <limits>
 #include <algorithm>
 #include <cstdlib>
 #include <utility>
@@ -132,6 +133,41 @@ int main() {
     std::sort(expected.begin(), expected.end());	// only used here to check my answer
     mergeSort(big);
     check(big == expected, "mergeSort matches std::sort on 1000 random ints");
+
+
+    // Dijkstra tests
+    const double INF = std::numeric_limits<double>::infinity();
+    Graph d;
+    d.addEdge("A", "B", 4);
+    d.addEdge("A", "C", 1);
+    d.addEdge("C", "B", 2);
+    d.addEdge("B", "D", 1);
+    d.addEdge("C", "D", 5);
+    d.addEdge("D", "E", 3);
+    d.addVertex("F");   // unreachable
+
+    std::vector<double> dist = d.dijkstra(d.getId("A"));
+    check(dist[d.getId("A")] == 0, "dijkstra: distance to start is 0");
+    check(dist[d.getId("C")] == 1, "dijkstra: A to C is 1");
+    check(dist[d.getId("B")] == 3, "dijkstra: A to B is 3 (via C, not the direct 4)");
+    check(dist[d.getId("D")] == 4, "dijkstra: A to D is 4");
+    check(dist[d.getId("E")] == 7, "dijkstra: A to E is 7");
+    check(dist[d.getId("F")] == INF, "dijkstra: unreachable vertex is infinity");
+
+    double total = 0;
+    std::vector<int> route = d.shortestPath(d.getId("A"), d.getId("E"), total);
+    check(joinNames(d, route) == "A C B D E", "shortestPath A to E");
+    check(total == 7, "shortestPath A to E total distance");
+
+    route = d.shortestPath(d.getId("A"), d.getId("F"), total);
+    check(route.empty() && total == INF, "shortestPath to unreachable vertex");
+
+    route = d.shortestPath(d.getId("A"), d.getId("A"), total);
+    check(joinNames(d, route) == "A" && total == 0, "shortestPath from a vertex to itself");
+
+    threw = false;
+    try { d.dijkstra(99); } catch (const std::out_of_range&) { threw = true; }
+    check(threw, "dijkstra with bad start throws");
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
