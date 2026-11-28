@@ -69,6 +69,25 @@ int main() {
     check(threw, "bfs with bad start throws");
 
 
+    // isConnected tests
+    Graph empty;
+    check(empty.isConnected(), "empty graph is connected");
+
+    Graph single;
+    single.addVertex("X");
+    check(single.isConnected(), "single vertex is connected");
+
+    check(!t.isConnected(), "graph with isolated vertex F is not connected");
+
+    t.addEdge("E", "F", 2);
+    check(t.isConnected(), "graph becomes connected after linking F");
+
+    Graph twoParts;
+    twoParts.addEdge("P", "Q", 1);
+    twoParts.addEdge("R", "S", 1);
+    check(!twoParts.isConnected(), "two separate components are not connected");
+
+
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;

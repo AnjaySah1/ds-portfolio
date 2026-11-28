@@ -116,6 +116,11 @@ public:
 	return order;
 
      }
+     // True if every vertex can be reached from every other vertex.
+     bool isConnected() const {
+	 if (size() <= 1) return true;
+	 return (int)bfs(0).size() == size();
+     }
 
 private:
     std::vector<std::string> names;
