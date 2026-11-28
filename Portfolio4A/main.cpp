@@ -1,4 +1,6 @@
 #include <iostream>
+#include <string>
+#include <vector>
 #include "Graph.h"
 
 static int passed = 0, failed = 0;
@@ -6,6 +8,15 @@ static int passed = 0, failed = 0;
 void check(bool cond, const std::string& label) {
     if (cond) { std::cout << "PASS: " << label << "\n"; passed++; }
     else      { std::cout << "FAIL: " << label << "\n"; failed++; }
+}
+
+std::string joinNames(const Graph& g, const std::vector<int>& ids) {
+    std::string s;
+    for (size_t i = 0; i < ids.size(); ++i) {
+	if (i > 0) s += " ";
+	s += g.getName(ids[i]);
+    }
+    return s;
 }
 
 int main() {
@@ -37,6 +48,27 @@ int main() {
     threw = false;
     try { g.addEdge(a, b, -1.0); } catch (const std::invalid_argument&) { threw = true; }
     check(threw, "negative weight throws");
+
+
+    // BFS / DFS tests
+    Graph t;
+    t.addEdge("A", "B", 1);
+    t.addEdge("A", "C", 1);
+    t.addEdge("B", "D", 1);
+    t.addEdge("C", "D", 1);
+    t.addEdge("D", "E", 1);
+    t.addVertex("F");   // isolated, not reachable from A
+
+    check(joinNames(t, t.bfs(t.getId("A"))) == "A B C D E", "bfs from A");
+    check(joinNames(t, t.dfs(t.getId("A"))) == "A B D C E", "dfs from A");
+    check(joinNames(t, t.bfs(t.getId("F"))) == "F", "bfs from isolated vertex");
+    check(joinNames(t, t.dfs(t.getId("E"))) == "E D B A C", "dfs from E");
+
+    threw = false;
+    try { t.bfs(99); } catch (const std::out_of_range&) { threw = true; }
+    check(threw, "bfs with bad start throws");
+
+
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;

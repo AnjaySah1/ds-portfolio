@@ -3,6 +3,7 @@
 
 #include <vector>
 #include <string>
+#include <queue>
 #include <unordered_map>
 #include <stdexcept>
 
@@ -82,6 +83,40 @@ public:
 	return adj[id];
     }
 
+    // Breadth-first search: returns vertex ids in visit order.
+    std::vector<int> bfs(int start) const {
+	checkId(start);
+	std::vector<int> order;
+	std::vector<bool> visited(size(), false);
+	std::queue<int> q;
+
+	visited[start] = true;
+	q.push(start);
+
+	while (!q.empty()) {
+	    int u = q.front();
+	    q.pop();
+	    order.push_back(u);
+	    for (const Edge& e : adj[u]) {
+		if (!visited[e.to]) {
+		    visited[e.to] = true;
+		    q.push(e.to);
+		}
+	    }
+	}
+	return order;
+     }
+
+     // Depth-first search: returns vertex ids in visit order.
+     std::vector<int> dfs(int start) const {
+	checkId(start);
+	std::vector<int> order;
+	std::vector<bool> visited(size(), false);
+	dfsVisit(start, visited, order);
+	return order;
+
+     }
+
 private:
     std::vector<std::string> names;
     std::vector<std::vector<Edge>> adj;
@@ -90,6 +125,16 @@ private:
     void checkId(int id) const {
 	if (id < 0 || id >= (int)names.size())
 	    throw std::out_of_range("vertex id out of range");
+    }
+
+    void dfsVisit(int u, std::vector<bool>& visited, std::vector<int>& order) const {
+	visited[u] = true;
+	order.push_back(u);
+	for (const Edge& e : adj[u]) {
+	     if (!visited[e.to]) {
+		dfsVisit(e.to, visited, order);
+	     }
+	}
     }
 };
 
