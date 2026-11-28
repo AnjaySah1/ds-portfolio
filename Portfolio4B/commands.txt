@@ -1,0 +1,14 @@
+ROUTE Library Greear_Gym
+ROUTE Greear_Gym Library
+ROUTE Library Library
+ROUTE Library Convocation_Center
+ROUTE Library Observatory
+ROUTE Library Nowhere
+ROUTE Library
+BOGUS
+REACHABLE Library
+REACHABLE Observatory
+REACHABLE Nowhere
+REACHABLE
+CONNECTED
+route library_gym

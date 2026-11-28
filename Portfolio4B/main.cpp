@@ -1,6 +1,91 @@
+#include <cctype>
 #include <iostream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include <unistd.h>
 #include "Graph.h"
 #include "Campus.h"
+
+std::string toUpper(std::string s) {
+    for (char& c : s) {
+	c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    }
+    return s;
+}
+
+// Looks up a building by name. Prints a message and returns -1 if it does not exist.
+int findBuilding(const Graph& g, const std::string& name) {
+    int id = g.getId(name);
+    if (id == -1) std::cout << "Unknown building: " << name << "\n";
+    return id;
+}
+
+// ROUTE <from> <to>: shortest path and total distance using Dijkstra.
+void doRoute(const Graph& g, const std::string& from, const std::string& to) {
+    int a = findBuilding(g, from);
+    int b = findBuilding(g, to);
+    if (a == -1 || b == -1) return;
+
+    double total = 0;
+    std::vector<int> path = g.shortestPath(a, b, total);
+    if (path.empty()) {
+	std::cout << "No path exists from " << from << " to " << to << ".\n";
+	return;
+    }
+
+    std::cout << "Route: ";
+    for (size_t i = 0; i < path.size(); ++i) {
+	if (i > 0) std::cout << " -> ";
+	std::cout << g.getName(path[i]);
+    }
+    std::cout << "\nTotal distance: " << total << " meters\n";
+}
+
+// REACHABLE <from>: every building we can walk to, found with BFS.
+void doReachable(const Graph& g, const std::string& from) {
+    int a = findBuilding(g, from);
+    if (a == -1) return;
+
+    std::vector<int> order = g.bfs(a);
+    if (order.size() == 1) {
+	std::cout << "No other buildings are reachable from " << from << ".\n";
+	return;
+    }
+    std::cout << (order.size() - 1) << " buildings reachable from " << from << ".\n";
+    for (size_t i = 1; i < order.size(); ++i) {   // index 0 is the starting building
+        std::cout << "  " << g.getName(order[i]) << "\n";
+    }
+}
+
+// CONNECTED: can every building reach every other building?
+void doConnected(const Graph& g) {
+    if (g.isConnected()) {
+	std::cout << "Yes: every building can reach every other building.\n";
+	return;
+    }
+
+    // Not connected: find the separate groups by running BFS from each unvisited building.
+    std::vector<bool> seen(g.size(), false);
+    std::vector<std::vector<int>> groups;
+    for (int v = 0; v < g.size(); ++v) {
+	if (seen[v]) continue;
+	std::vector<int> group = g.bfs(v);
+	for (int u : group) seen[u] = true;
+	groups.push_back(group);
+    }
+
+    std::cout << "No: the map has " << groups.size() << " separate groups.\n";
+    for (size_t i = 0; i < groups.size(); ++i) {
+	std::cout << "  Group " << (i + 1) << ": ";
+	for (size_t j = 0; j < groups[i].size(); ++j) {
+	    if (j > 0) std::cout << ", ";
+	    std::cout << g.getName(groups[i][j]);
+	}
+	std::cout << "\n";
+    }
+}
+
 
 int main(int argc, char* argv[]) {
     std::string file = (argc > 1) ? argv[1] : "campus.txt";
@@ -10,8 +95,38 @@ int main(int argc, char* argv[]) {
 	std::cerr << "Could not open map file: " << file << "\n";
 	return 1;
     }
-
     std::cout << "Loaded " << campus.size() << " buildings and "
 	      << campus.edgeCount() << " paths from " << file << "\n";
+    std::cout << "Commands: ROUTE <from> <to>, REACHABLE <from>, CONNECTED, QUIT\n";
+
+    // When commands come from a file, echo each one so the output reads like a transcript.
+    bool interactive = isatty(STDIN_FILENO);
+    std::string line;
+    while (true) {
+	if (interactive) std::cout << "> ";
+	if (!std::getline(std::cin, line)) break;
+
+	std::istringstream ss(line);
+	std::string cmd;
+	if (!(ss >> cmd)) continue;	// blank line
+	if (!interactive) std::cout << "> " << line << "\n";
+
+	cmd = toUpper(cmd);
+	if (cmd == "QUIT" || cmd == "EXIT") {
+	    break;
+	} else if (cmd == "ROUTE") {
+	    std::string from, to;
+	    if (ss >> from >> to) doRoute(campus, from , to);
+	    else std::cout << "Usage: ROUTE <from> <to>\n";
+	} else if (cmd == "REACHABLE") {
+	    std::string from;
+	    if (ss >> from) doReachable(campus, from);
+	    else std::cout << "Usage: REACHABLE <from>\n";
+	} else if (cmd == "CONNECTED") {
+	    doConnected(campus);
+	} else {
+	    std::cout << "Unknown command: " << cmd << "\n";
+	}
+    }
     return 0;
 }
