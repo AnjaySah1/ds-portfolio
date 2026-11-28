@@ -1,0 +1,53 @@
+# UVA Wise campus map. Distances are approximate walking meters.
+# Format: BUILDING <name> or PATH <building> <building> <meters>
+
+BUILDING Library
+BUILDING Gilliam_Center
+BUILDING Cantrell_Hall
+BUILDING Chapel
+BUILDING Student_Center
+BUILDING Crockett_Hall
+BUILDING Dining_Commons
+BUILDING Henson_Hall
+BUILDING Darden_Hall
+BUILDING Smiddy_Hall
+BUILDING Zehmer_Hall
+BUILDING Pippin_Wyllie_Hall
+BUILDING Science_Center
+BUILDING Wellness_Center
+BUILDING Bowers_Sturgill_Hall
+BUILDING Greear_Gym
+BUILDING Convocation_Center
+BUILDING Culbertson_Hall
+BUILDING Observatory
+BUILDING Cross_Country_Area
+
+PATH Library Gilliam_Center 60
+PATH Library Cantrell_Hall 50
+PATH Library Chapel 40
+PATH Library Student_Center 70
+PATH Library Crockett_Hall 80
+PATH Library Dining_Commons 90
+PATH Gilliam_Center Dining_Commons 45
+PATH Gilliam_Center Crockett_Hall 70
+PATH Gilliam_Center Culbertson_Hall 150
+PATH Cantrell_Hall Dining_Commons 60
+PATH Cantrell_Hall Henson_Hall 55
+PATH Cantrell_Hall Chapel 35
+PATH Chapel Student_Center 45
+PATH Chapel Darden_Hall 60
+PATH Henson_Hall Darden_Hall 50
+PATH Student_Center Smiddy_Hall 35
+PATH Student_Center Zehmer_Hall 50
+PATH Student_Center Pippin_Wyllie_Hall 40
+PATH Crockett_Hall Smiddy_Hall 55
+PATH Crockett_Hall Culbertson_Hall 160
+PATH Pippin_Wyllie_Hall Zehmer_Hall 30
+PATH Pippin_Wyllie_Hall Science_Center 55
+PATH Zehmer_Hall Science_Center 45
+PATH Zehmer_Hall Wellness_Center 60
+PATH Science_Center Darden_Hall 65
+PATH Wellness_Center Bowers_Sturgill_Hall 30
+PATH Bowers_Sturgill_Hall Greear_Gym 70
+PATH Culbertson_Hall Convocation_Center 250
+PATH Observatory Cross_Country_Area 400
