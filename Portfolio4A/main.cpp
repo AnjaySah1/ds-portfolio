@@ -1,3 +1,8 @@
+#include <algorithm>
+#include <cstdlib>
+#include <utility>
+#include "Sort.h"
+
 #include <iostream>
 #include <string>
 #include <vector>
@@ -88,6 +93,45 @@ int main() {
     check(!twoParts.isConnected(), "two separate components are not connected");
 
 
+    // mergeSort tests
+    std::vector<int> e;
+    mergeSort(e);
+    check(e.empty(), "mergeSort on empty vector");
+
+    std::vector<int> one = {7};
+    mergeSort(one);
+    check(one.size() == 1 && one[0] == 7, "mergeSort on single element");
+
+    std::vector<int> sortedAlready = {1, 2, 3, 4, 5};
+    mergeSort(sortedAlready);
+    check(sortedAlready == std::vector<int>({1, 2, 3, 4, 5}), "mergeSort on sorted input");
+
+    std::vector<int> rev = {5, 4, 3, 2, 1};
+    mergeSort(rev);
+    check(rev == std::vector<int>({1, 2, 3, 4, 5}), "mergeSort on reversed input");
+
+    std::vector<int> dups = {3, 1, 3, 2, 1, 2};
+    mergeSort(dups);
+    check(dups == std::vector<int>({1, 1, 2, 2, 3, 3}), "mergeSort with duplicates");
+
+    std::vector<int> desc = {2, 9, 4, 1};
+    mergeSort(desc, [](int a, int b) { return a > b; });
+    check(desc == std::vector<int>({9, 4, 2, 1}), "mergeSort with descending comparator");
+
+    std::vector<std::pair<int, char>> pairs = {{2, 'a'}, {1, 'b'}, {2, 'c'}, {1, 'd'}};
+    mergeSort(pairs, [](const std::pair<int, char>& x, const std::pair<int, char>& y) {
+	return x.first < y.first;
+    });
+    check(pairs[0].second == 'b' && pairs[1].second == 'd' &&
+	  pairs[2].second == 'a' && pairs[3].second == 'c', "mergeSort is stable");
+
+    std::srand(42);
+    std::vector<int> big;
+    for (int i = 0; i < 1000; ++i) big.push_back(std::rand() % 500);
+    std::vector<int> expected = big;
+    std::sort(expected.begin(), expected.end());	// only used here to check my answer
+    mergeSort(big);
+    check(big == expected, "mergeSort matches std::sort on 1000 random ints");
 
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
