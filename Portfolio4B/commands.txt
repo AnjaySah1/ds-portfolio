@@ -12,3 +12,9 @@ REACHABLE Nowhere
 REACHABLE
 CONNECTED
 route library_gym
+NEAREST Library 3
+NEAREST Library 100
+NEAREST Observatory 5
+NEAREST Library 0
+NEAREST Library
+NEAREST Nowhere 3

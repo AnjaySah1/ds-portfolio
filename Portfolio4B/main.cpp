@@ -1,3 +1,4 @@
+#include <limits>
 #include <cctype>
 #include <iostream>
 #include <sstream>
@@ -6,6 +7,7 @@
 #include <unistd.h>
 #include "Graph.h"
 #include "Campus.h"
+#include "Sort.h"
 
 std::string toUpper(std::string s) {
     for (char& c : s) {
@@ -86,6 +88,50 @@ void doConnected(const Graph& g) {
     }
 }
 
+struct Near {
+    int id;
+    double dist;
+};
+
+// NEAREST <from> <k>: the k closest buildings by walking distance, sorted with my merge sort.
+void doNearest(const Graph& g, const std::string& from, int k) {
+    int a = findBuilding(g, from);
+    if (a == -1) return;
+    if (k < 1) {
+        std::cout << "k must be at least 1.\n";
+        return;
+    }
+
+    const double INF = std::numeric_limits<double>::infinity();
+    std::vector<double> dist = g.dijkstra(a);
+
+    std::vector<Near> found;
+    for (int v = 0; v < g.size(); ++v) {
+        if (v != a && dist[v] != INF) found.push_back({v, dist[v]});
+    }
+
+    if (found.empty()) {
+        std::cout << "No other buildings are reachable from " << from << ".\n";
+        return;
+    }
+
+    // Closest first. If two buildings are the same distance, sort by name.
+    mergeSort(found, [&g](const Near& x, const Near& y) {
+        if (x.dist != y.dist) return x.dist < y.dist;
+        return g.getName(x.id) < g.getName(y.id);
+    });
+
+    int shown = ((size_t)k < found.size()) ? k : (int)found.size();
+    if (shown < k) {
+        std::cout << "Only " << found.size() << " buildings are reachable from "
+                  << from << ", showing all of them.\n";
+    }
+    std::cout << "Nearest to " << from << ":\n";
+    for (int i = 0; i < shown; ++i) {
+        std::cout << "  " << (i + 1) << ". " << g.getName(found[i].id)
+                  << " (" << found[i].dist << " meters)\n";
+    }
+}
 
 int main(int argc, char* argv[]) {
     std::string file = (argc > 1) ? argv[1] : "campus.txt";
@@ -97,7 +143,7 @@ int main(int argc, char* argv[]) {
     }
     std::cout << "Loaded " << campus.size() << " buildings and "
 	      << campus.edgeCount() << " paths from " << file << "\n";
-    std::cout << "Commands: ROUTE <from> <to>, REACHABLE <from>, CONNECTED, QUIT\n";
+    std::cout << "Commands: ROUTE <from> <to>, REACHABLE <from>, NEAREST <from> <k>, CONNECTED, QUIT\n";
 
     // When commands come from a file, echo each one so the output reads like a transcript.
     bool interactive = isatty(STDIN_FILENO);
@@ -124,9 +170,15 @@ int main(int argc, char* argv[]) {
 	    else std::cout << "Usage: REACHABLE <from>\n";
 	} else if (cmd == "CONNECTED") {
 	    doConnected(campus);
+	} else if (cmd == "NEAREST") {
+	    std::string from;
+	    int k;
+            if (ss >> from >> k) doNearest(campus, from, k);
+	    else std::cout << "Usage: NEAREST <from> <k>\n";
 	} else {
 	    std::cout << "Unknown command: " << cmd << "\n";
 	}
     }
     return 0;
 }
+
