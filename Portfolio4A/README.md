@@ -7,10 +7,11 @@
  - `dijkstra(start)`, returning the shortest distance to every vertex. Vertices that cannot be reached from the start get an infinite distance.
  - `dijkstra(start, prev)`, which also fills in the predecessor of each vertex
  - `shortestPath(from, to, totalDistance)`, which rebuilds the path from the predecessors
- - `isConnected(0`, which returns true for an empty graph or a single vertex. For larger graphs it runs BFS from vertex 0 and checks that every vertex was reached.
+ - `isConnected()`, which returns true for an empty graph or a single vertex. For larger graphs it runs BFS from vertex 0 and checks that every vertex was reached.
+ - `closeVertex(v)` and `reopenVertex(v, saved)`, which temporarily remove a vertex's edges and put them back. Part B's CLOSURE command uses these.
 - `MinHeap.h`: my MinHeap from Portfolio 3, used as the priority queue in Dijkstra.
-- `Sort.h`: a merge sort written from scratch. It is stable and takes a custom comparison function. Part B will use it to sort buildings for the NEAREST command.
-- `main.cpp`: a test driver that prints PASS or FAIL for each check (40 checks).
+- `Sort.h`: a merge sort written from scratch. It is stable and takes a custom comparison function. Part B uses it to sort buildings for the NEAREST command.
+- `main.cpp`: a test driver that prints PASS or FAIL for each check (45 checks).
 
 ## How to compile and run on ludwig.mcs.uvawise.edu
 	cd ~/ds-portfolio/Portfolio4A
