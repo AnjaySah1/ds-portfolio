@@ -169,6 +169,27 @@ int main() {
     try { d.dijkstra(99); } catch (const std::out_of_range&) { threw = true; }
     check(threw, "dijkstra with bad start throws");
 
+
+    // closeVertex / reopenVertex tests
+    Graph cl;
+    cl.addEdge("A", "B", 1);
+    cl.addEdge("B", "C", 1);
+    cl.addEdge("A", "C", 5);
+    int clA = cl.getId("A"), clB = cl.getId("B"), clC = cl.getId("C");
+
+    std::vector<Edge> savedEdges = cl.closeVertex(clB);
+    check(cl.edgeCount() == 1, "closeVertex removes the vertex's edges");
+    check(cl.neighbors(clB).empty(), "closed vertex has no neighbors");
+    double clTotal = 0;
+    std::vector<int> clPath = cl.shortestPath(clA, clC, clTotal);
+    check(clTotal == 5, "shortest path avoids the closed vertex");
+
+    cl.reopenVertex(clB, savedEdges);
+    check(cl.edgeCount() == 3, "reopenVertex restores all edges");
+    clPath = cl.shortestPath(clA, clC, clTotal);
+    check(clTotal == 2, "shortest path uses the reopened vertex again");
+
+
     std::cout << "\n" << passed << " passed, " << failed << " failed\n";
     return failed == 0 ? 0 : 1;
 }

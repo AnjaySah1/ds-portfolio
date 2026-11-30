@@ -187,6 +187,32 @@ public:
 	 return path;
       }
 
+      // Temporarily closes a vertex by removing every edge that touches it.
+	// Returns the removed edges so reopenVertex can put them back.
+      std::vector<Edge> closeVertex(int v) {
+	  checkId(v);
+	  std::vector<Edge> removed = adj[v];
+	  for (const Edge& e : removed) {
+		if (e.to == v) continue;
+		std::vector<Edge>& list = adj[e.to];
+		for (size_t i = 0; i < list.size(); ) {
+		    if (list[i].to == v) list.erase(list.begin() + i);
+		    else ++i;
+		}
+	  }
+	  adj[v].clear();
+	  return removed;
+	}
+
+	// Restores the edges that closeVertex removed.
+	void reopenVertex(int v, const std::vector<Edge>& saved) {
+	    checkId(v);
+	    for (const Edge& e : saved) {
+	 	adj[v].push_back(e);
+		if (e.to != v) adj[e.to].push_back({v, e.weight});
+	    }
+	}
+
 private:
     std::vector<std::string> names;
     std::vector<std::vector<Edge>> adj;
