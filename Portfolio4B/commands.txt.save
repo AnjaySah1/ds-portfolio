@@ -1,0 +1,27 @@
+ROUTE Library Greear_Gym
+ROUTE Greear_Gym Library
+ROUTE Library Library
+ROUTE Library Convocation_Center
+ROUTE Library Observatory
+ROUTE Library Nowhere
+ROUTE Library
+BOGUS
+REACHABLE Library
+REACHABLE Observatory
+REACHABLE Nowhere
+REACHABLE
+CONNECTED
+route library_gym
+NEAREST Library 3
+NEAREST Library 100
+NEAREST Observatory 5
+NEAREST Library 0
+NEAREST Library
+NEAREST Nowhere 3
+CLOSURE Student_Center Library Greear_Gym
+CLOSURE Chapel Library Darden_Hall
+CLOSURE Culbertson_Hall Library Convocation_Center
+CLOSURE Library Library Greear_Gym
+CLOSURE Nowhere Library Greear_Gym
+ROUTE Library Greear_Gym
+CLOSURE Student_Center

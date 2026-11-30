@@ -133,6 +133,30 @@ void doNearest(const Graph& g, const std::string& from, int k) {
     }
 }
 
+// CLOSURE <building> [<from> <to>]: show the normal route, close the building, re-run the route to find the detour, then restore the graph.
+void doClosure(Graph& g, const std::string& building,
+               const std::string& from, const std::string& to) {
+    int c = findBuilding(g, building);
+    int a = findBuilding(g, from);
+    int b = findBuilding(g, to);
+    if (c == -1 || a == -1 || b == -1) return;
+    if (c == a || c == b) {
+        std::cout << "Cannot close " << building << ": it is the start or end of the route.\n";
+        return;
+    }
+
+    std::cout << "Normal route:\n";
+    doRoute(g, from, to);
+
+    std::vector<Edge> saved = g.closeVertex(c);
+    std::cout << "Route with " << building << " closed:\n";
+    doRoute(g, from, to);
+
+    g.reopenVertex(c, saved);
+    std::cout << building << " reopened. Map restored ("
+              << g.edgeCount() << " paths).\n";
+}
+
 int main(int argc, char* argv[]) {
     std::string file = (argc > 1) ? argv[1] : "campus.txt";
 
@@ -143,6 +167,7 @@ int main(int argc, char* argv[]) {
     }
     std::cout << "Loaded " << campus.size() << " buildings and "
 	      << campus.edgeCount() << " paths from " << file << "\n";
+    std::string lastFrom, lastTo;	// most recent valid ROUTE, used by CLOSURE
     std::cout << "Commands: ROUTE <from> <to>, REACHABLE <from>, NEAREST <from> <k>, CONNECTED, QUIT\n";
 
     // When commands come from a file, echo each one so the output reads like a transcript.
@@ -162,8 +187,15 @@ int main(int argc, char* argv[]) {
 	    break;
 	} else if (cmd == "ROUTE") {
 	    std::string from, to;
-	    if (ss >> from >> to) doRoute(campus, from , to);
-	    else std::cout << "Usage: ROUTE <from> <to>\n";
+	    if (ss >> from >> to) {
+		doRoute(campus, from , to);
+		if (campus.hasVertex(from) && campus.hasVertex(to)) {
+		    lastFrom = from;
+		    lastTo = to;
+		}
+	    } else {
+	        std::cout << "Usage: ROUTE <from> <to>\n";
+	    }
 	} else if (cmd == "REACHABLE") {
 	    std::string from;
 	    if (ss >> from) doReachable(campus, from);
@@ -175,6 +207,21 @@ int main(int argc, char* argv[]) {
 	    int k;
             if (ss >> from >> k) doNearest(campus, from, k);
 	    else std::cout << "Usage: NEAREST <from> <k>\n";
+	} else if (cmd == "CLOSURE") {
+	    std::string building, from, to;
+	    if (!(ss >> building)) {
+		std::cout << "Usage: CLOSURE <building> [<from> <to>]\n";
+	    } else {
+		if (!(ss >> from >> to)) {
+		    from = lastFrom;
+		    to = lastTo;
+		}
+		if (from.empty()) {
+		    std::cout << "No route to test. Use CLOSURE <building> <from> <to>, or run ROUTE first.\n";
+		} else {
+		    doClosure(campus, building, from , to);
+		}
+	     }
 	} else {
 	    std::cout << "Unknown command: " << cmd << "\n";
 	}
