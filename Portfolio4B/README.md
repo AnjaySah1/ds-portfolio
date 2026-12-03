@@ -19,7 +19,7 @@ A command-line campus navigation program for UVA Wise. It uses my Part A `Graph`
 
 Building names use underscores, like `Science_Center`. Commands are not case sensitive, but building names are.
 
-## How to complie and run on ludwig.mcs.uvawise.edu
+## How to compile and run on ludwig.mcs.uvawise.edu
 	cd ~/ds-portfolio/Portfolio4B
 	make
 	./campus		(type commands, then QUIT)
