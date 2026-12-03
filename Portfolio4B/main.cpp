@@ -5,13 +5,13 @@
 #include <string>
 #include <vector>
 #include <unistd.h>
-#include "Graph.h"
+#include "../Portfolio4A/Graph.h"
 #include "Campus.h"
-#include "Sort.h"
+#include "../Portfolio4A/Sort.h"
 
 std::string toUpper(std::string s) {
     for (char& c : s) {
-	c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
     }
     return s;
 }
@@ -32,14 +32,14 @@ void doRoute(const Graph& g, const std::string& from, const std::string& to) {
     double total = 0;
     std::vector<int> path = g.shortestPath(a, b, total);
     if (path.empty()) {
-	std::cout << "No path exists from " << from << " to " << to << ".\n";
-	return;
+    std::cout << "No path exists from " << from << " to " << to << ".\n";
+    return;
     }
 
     std::cout << "Route: ";
     for (size_t i = 0; i < path.size(); ++i) {
-	if (i > 0) std::cout << " -> ";
-	std::cout << g.getName(path[i]);
+    if (i > 0) std::cout << " -> ";
+    std::cout << g.getName(path[i]);
     }
     std::cout << "\nTotal distance: " << total << " meters\n";
 }
@@ -51,10 +51,10 @@ void doReachable(const Graph& g, const std::string& from) {
 
     std::vector<int> order = g.bfs(a);
     if (order.size() == 1) {
-	std::cout << "No other buildings are reachable from " << from << ".\n";
-	return;
+    std::cout << "No other buildings are reachable from " << from << ".\n";
+    return;
     }
-    std::cout << (order.size() - 1) << " buildings reachable from " << from << ".\n";
+    std::cout << (order.size() - 1) << (order.size() == 2 ? " building" : " buildings") << " reachable from " << from << ".\n";
     for (size_t i = 1; i < order.size(); ++i) {   // index 0 is the starting building
         std::cout << "  " << g.getName(order[i]) << "\n";
     }
@@ -63,28 +63,28 @@ void doReachable(const Graph& g, const std::string& from) {
 // CONNECTED: can every building reach every other building?
 void doConnected(const Graph& g) {
     if (g.isConnected()) {
-	std::cout << "Yes: every building can reach every other building.\n";
-	return;
+    std::cout << "Yes: every building can reach every other building.\n";
+    return;
     }
 
     // Not connected: find the separate groups by running BFS from each unvisited building.
     std::vector<bool> seen(g.size(), false);
     std::vector<std::vector<int>> groups;
     for (int v = 0; v < g.size(); ++v) {
-	if (seen[v]) continue;
-	std::vector<int> group = g.bfs(v);
-	for (int u : group) seen[u] = true;
-	groups.push_back(group);
+    if (seen[v]) continue;
+    std::vector<int> group = g.bfs(v);
+    for (int u : group) seen[u] = true;
+    groups.push_back(group);
     }
 
     std::cout << "No: the map has " << groups.size() << " separate groups.\n";
     for (size_t i = 0; i < groups.size(); ++i) {
-	std::cout << "  Group " << (i + 1) << ": ";
-	for (size_t j = 0; j < groups[i].size(); ++j) {
-	    if (j > 0) std::cout << ", ";
-	    std::cout << g.getName(groups[i][j]);
-	}
-	std::cout << "\n";
+    std::cout << "  Group " << (i + 1) << ": ";
+    for (size_t j = 0; j < groups[i].size(); ++j) {
+        if (j > 0) std::cout << ", ";
+        std::cout << g.getName(groups[i][j]);
+    }
+    std::cout << "\n";
     }
 }
 
@@ -123,7 +123,7 @@ void doNearest(const Graph& g, const std::string& from, int k) {
 
     int shown = ((size_t)k < found.size()) ? k : (int)found.size();
     if (shown < k) {
-        std::cout << "Only " << found.size() << " buildings are reachable from "
+        std::cout << "Only " << found.size() << (found.size() == 1 ? " building is reachable from " : " buildings are reachable from ")
                   << from << ", showing all of them.\n";
     }
     std::cout << "Nearest to " << from << ":\n";
@@ -162,69 +162,69 @@ int main(int argc, char* argv[]) {
 
     Graph campus;
     if (!loadCampus(file, campus)) {
-	std::cerr << "Could not open map file: " << file << "\n";
-	return 1;
+    std::cerr << "Could not open map file: " << file << "\n";
+    return 1;
     }
     std::cout << "Loaded " << campus.size() << " buildings and "
-	      << campus.edgeCount() << " paths from " << file << "\n";
-    std::string lastFrom, lastTo;	// most recent valid ROUTE, used by CLOSURE
+          << campus.edgeCount() << " paths from " << file << "\n";
+    std::string lastFrom, lastTo;   // most recent valid ROUTE, used by CLOSURE
     std::cout << "Commands: ROUTE <from> <to>, REACHABLE <from>, NEAREST <from> <k>, CONNECTED, QUIT\n";
 
     // When commands come from a file, echo each one so the output reads like a transcript.
     bool interactive = isatty(STDIN_FILENO);
     std::string line;
     while (true) {
-	if (interactive) std::cout << "> ";
-	if (!std::getline(std::cin, line)) break;
+    if (interactive) std::cout << "> ";
+    if (!std::getline(std::cin, line)) break;
 
-	std::istringstream ss(line);
-	std::string cmd;
-	if (!(ss >> cmd)) continue;	// blank line
-	if (!interactive) std::cout << "> " << line << "\n";
+    std::istringstream ss(line);
+    std::string cmd;
+    if (!(ss >> cmd)) continue; // blank line
+    if (!interactive) std::cout << "> " << line << "\n";
 
-	cmd = toUpper(cmd);
-	if (cmd == "QUIT" || cmd == "EXIT") {
-	    break;
-	} else if (cmd == "ROUTE") {
-	    std::string from, to;
-	    if (ss >> from >> to) {
-		doRoute(campus, from , to);
-		if (campus.hasVertex(from) && campus.hasVertex(to)) {
-		    lastFrom = from;
-		    lastTo = to;
-		}
-	    } else {
-	        std::cout << "Usage: ROUTE <from> <to>\n";
-	    }
-	} else if (cmd == "REACHABLE") {
-	    std::string from;
-	    if (ss >> from) doReachable(campus, from);
-	    else std::cout << "Usage: REACHABLE <from>\n";
-	} else if (cmd == "CONNECTED") {
-	    doConnected(campus);
-	} else if (cmd == "NEAREST") {
-	    std::string from;
-	    int k;
+    cmd = toUpper(cmd);
+    if (cmd == "QUIT" || cmd == "EXIT") {
+        break;
+    } else if (cmd == "ROUTE") {
+        std::string from, to;
+        if (ss >> from >> to) {
+        doRoute(campus, from , to);
+        if (campus.hasVertex(from) && campus.hasVertex(to)) {
+            lastFrom = from;
+            lastTo = to;
+        }
+        } else {
+            std::cout << "Usage: ROUTE <from> <to>\n";
+        }
+    } else if (cmd == "REACHABLE") {
+        std::string from;
+        if (ss >> from) doReachable(campus, from);
+        else std::cout << "Usage: REACHABLE <from>\n";
+    } else if (cmd == "CONNECTED") {
+        doConnected(campus);
+    } else if (cmd == "NEAREST") {
+        std::string from;
+        int k;
             if (ss >> from >> k) doNearest(campus, from, k);
-	    else std::cout << "Usage: NEAREST <from> <k>\n";
-	} else if (cmd == "CLOSURE") {
-	    std::string building, from, to;
-	    if (!(ss >> building)) {
-		std::cout << "Usage: CLOSURE <building> [<from> <to>]\n";
-	    } else {
-		if (!(ss >> from >> to)) {
-		    from = lastFrom;
-		    to = lastTo;
-		}
-		if (from.empty()) {
-		    std::cout << "No route to test. Use CLOSURE <building> <from> <to>, or run ROUTE first.\n";
-		} else {
-		    doClosure(campus, building, from , to);
-		}
-	     }
-	} else {
-	    std::cout << "Unknown command: " << cmd << "\n";
-	}
+        else std::cout << "Usage: NEAREST <from> <k>\n";
+    } else if (cmd == "CLOSURE") {
+        std::string building, from, to;
+        if (!(ss >> building)) {
+        std::cout << "Usage: CLOSURE <building> [<from> <to>]\n";
+        } else {
+        if (!(ss >> from >> to)) {
+            from = lastFrom;
+            to = lastTo;
+        }
+        if (from.empty()) {
+            std::cout << "No route to test. Use CLOSURE <building> <from> <to>, or run ROUTE first.\n";
+        } else {
+            doClosure(campus, building, from , to);
+        }
+         }
+    } else {
+        std::cout << "Unknown command: " << cmd << "\n";
+    }
     }
     return 0;
 }

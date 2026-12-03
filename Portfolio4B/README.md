@@ -27,16 +27,15 @@ Building names use underscores, like `Science_Center`. Commands are not case sen
 	make test		(runs commands.txt and checks the output)
 
 `make test` runs every command in `commands.txt` and compares the output with `expected_output.txt`. It prints "All command output matches expected_output.txt" if they are the same.
-Or complie by hand:
+
+Or compile by hand:
 
 	g++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o campus
 
-The `-I../Portfolio4A` flag is needed so the Part A headers are found.
 
 ## Known limitations
 - The distances are estimates, not measured walking distances.
 - Observatory and Cross_Country_Area are only connected to each other. I did this on purpose so `CONNECTED` and the no-path message can be tested. The real campus has roads to both.
 - Building names cannot contain spaces.
 - `CLOSURE` removes a building's paths and then puts them back at the end of each neighbor's list. Distances and routes come out the same, but BFS visit order can change slightly after a closure.
-- The output says "1 buildings" when there is only one result.
 - Only one building can be closed at a time.

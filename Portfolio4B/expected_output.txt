@@ -1,0 +1,127 @@
+Loaded 20 buildings and 29 paths from campus.txt
+Commands: ROUTE <from> <to>, REACHABLE <from>, NEAREST <from> <k>, CONNECTED, QUIT
+> ROUTE Library Greear_Gym
+Route: Library -> Student_Center -> Zehmer_Hall -> Wellness_Center -> Bowers_Sturgill_Hall -> Greear_Gym
+Total distance: 280 meters
+> ROUTE Greear_Gym Library
+Route: Greear_Gym -> Bowers_Sturgill_Hall -> Wellness_Center -> Zehmer_Hall -> Student_Center -> Library
+Total distance: 280 meters
+> ROUTE Library Library
+Route: Library
+Total distance: 0 meters
+> ROUTE Library Convocation_Center
+Route: Library -> Gilliam_Center -> Culbertson_Hall -> Convocation_Center
+Total distance: 460 meters
+> ROUTE Library Observatory
+No path exists from Library to Observatory.
+> ROUTE Library Nowhere
+Unknown building: Nowhere
+> ROUTE Library
+Usage: ROUTE <from> <to>
+> BOGUS
+Unknown command: BOGUS
+> REACHABLE Library
+17 buildings reachable from Library.
+  Gilliam_Center
+  Cantrell_Hall
+  Chapel
+  Student_Center
+  Crockett_Hall
+  Dining_Commons
+  Culbertson_Hall
+  Henson_Hall
+  Darden_Hall
+  Smiddy_Hall
+  Zehmer_Hall
+  Pippin_Wyllie_Hall
+  Convocation_Center
+  Science_Center
+  Wellness_Center
+  Bowers_Sturgill_Hall
+  Greear_Gym
+> REACHABLE Observatory
+1 building reachable from Observatory.
+  Cross_Country_Area
+> REACHABLE Nowhere
+Unknown building: Nowhere
+> REACHABLE
+Usage: REACHABLE <from>
+> CONNECTED
+No: the map has 2 separate groups.
+  Group 1: Library, Gilliam_Center, Cantrell_Hall, Chapel, Student_Center, Crockett_Hall, Dining_Commons, Culbertson_Hall, Henson_Hall, Darden_Hall, Smiddy_Hall, Zehmer_Hall, Pippin_Wyllie_Hall, Convocation_Center, Science_Center, Wellness_Center, Bowers_Sturgill_Hall, Greear_Gym
+  Group 2: Observatory, Cross_Country_Area
+> route library_gym
+Usage: ROUTE <from> <to>
+> NEAREST Library 3
+Nearest to Library:
+  1. Chapel (40 meters)
+  2. Cantrell_Hall (50 meters)
+  3. Gilliam_Center (60 meters)
+> NEAREST Library 100
+Only 17 buildings are reachable from Library, showing all of them.
+Nearest to Library:
+  1. Chapel (40 meters)
+  2. Cantrell_Hall (50 meters)
+  3. Gilliam_Center (60 meters)
+  4. Student_Center (70 meters)
+  5. Crockett_Hall (80 meters)
+  6. Dining_Commons (90 meters)
+  7. Darden_Hall (100 meters)
+  8. Henson_Hall (105 meters)
+  9. Smiddy_Hall (105 meters)
+  10. Pippin_Wyllie_Hall (110 meters)
+  11. Zehmer_Hall (120 meters)
+  12. Science_Center (165 meters)
+  13. Wellness_Center (180 meters)
+  14. Bowers_Sturgill_Hall (210 meters)
+  15. Culbertson_Hall (210 meters)
+  16. Greear_Gym (280 meters)
+  17. Convocation_Center (460 meters)
+> NEAREST Observatory 5
+Only 1 building is reachable from Observatory, showing all of them.
+Nearest to Observatory:
+  1. Cross_Country_Area (400 meters)
+> NEAREST Library 0
+k must be at least 1.
+> NEAREST Library
+Usage: NEAREST <from> <k>
+> NEAREST Nowhere 3
+Unknown building: Nowhere
+> CLOSURE Student_Center Library Greear_Gym
+Normal route:
+Route: Library -> Student_Center -> Zehmer_Hall -> Wellness_Center -> Bowers_Sturgill_Hall -> Greear_Gym
+Total distance: 280 meters
+Route with Student_Center closed:
+Route: Library -> Chapel -> Darden_Hall -> Science_Center -> Zehmer_Hall -> Wellness_Center -> Bowers_Sturgill_Hall -> Greear_Gym
+Total distance: 370 meters
+Student_Center reopened. Map restored (29 paths).
+> CLOSURE Chapel Library Darden_Hall
+Normal route:
+Route: Library -> Chapel -> Darden_Hall
+Total distance: 100 meters
+Route with Chapel closed:
+Route: Library -> Cantrell_Hall -> Henson_Hall -> Darden_Hall
+Total distance: 155 meters
+Chapel reopened. Map restored (29 paths).
+> CLOSURE Culbertson_Hall Library Convocation_Center
+Normal route:
+Route: Library -> Gilliam_Center -> Culbertson_Hall -> Convocation_Center
+Total distance: 460 meters
+Route with Culbertson_Hall closed:
+No path exists from Library to Convocation_Center.
+Culbertson_Hall reopened. Map restored (29 paths).
+> CLOSURE Library Library Greear_Gym
+Cannot close Library: it is the start or end of the route.
+> CLOSURE Nowhere Library Greear_Gym
+Unknown building: Nowhere
+> ROUTE Library Greear_Gym
+Route: Library -> Student_Center -> Zehmer_Hall -> Wellness_Center -> Bowers_Sturgill_Hall -> Greear_Gym
+Total distance: 280 meters
+> CLOSURE Student_Center
+Normal route:
+Route: Library -> Student_Center -> Zehmer_Hall -> Wellness_Center -> Bowers_Sturgill_Hall -> Greear_Gym
+Total distance: 280 meters
+Route with Student_Center closed:
+Route: Library -> Chapel -> Darden_Hall -> Science_Center -> Zehmer_Hall -> Wellness_Center -> Bowers_Sturgill_Hall -> Greear_Gym
+Total distance: 370 meters
+Student_Center reopened. Map restored (29 paths).
