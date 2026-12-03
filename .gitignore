@@ -5,3 +5,7 @@ main
 *.out
 a.out
 actual_output.txt
+graph_test
+campus
+*.save
+*.o
