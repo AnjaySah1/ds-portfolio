@@ -7,6 +7,7 @@ A command-line campus navigation program for UVA Wise. It uses my Part A `Graph`
 - `Campus.h`: reads the map file into a `Graph`. It prints a warning for bad lines and for paths that use a building that was never declared.
 - `main.cpp`: the command loop. It reads commands from the keyboard, or from a file when we redirect input.
 - `commands.txt`: a test script that runs every command, including the error cases.
+- `expected_output.txt`: the output I checked by hand for `commands.txt`. `make test` compares against it.
 
 ## Commands
 - `ROUTE <from> <to>` : shortest path and total distance, using Dijkstra. The path is rebuilt from the predecessor list.
@@ -23,10 +24,12 @@ Building names use underscores, like `Science_Center`. Commands are not case sen
 	make
 	./campus		(type commands, then QUIT)
 	./campus < commands.txt (runs the whole test script)
+	make test		(runs commands.txt and checks the output)
 
+`make test` runs every command in `commands.txt` and compares the output with `expected_output.txt`. It prints "All command output matches expected_output.txt" if they are the same.
 Or complie by hand:
 
-	g++ -std=c++17 -Wall -Wextra -pedantic -I../Portfolio4A main.cpp -o campus
+	g++ -std=c++17 -Wall -Wextra -pedantic main.cpp -o campus
 
 The `-I../Portfolio4A` flag is needed so the Part A headers are found.
 
