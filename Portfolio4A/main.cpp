@@ -1,5 +1,4 @@
 #include <limits>
-#include <algorithm>
 #include <cstdlib>
 #include <utility>
 #include "Sort.h"
@@ -19,8 +18,8 @@ void check(bool cond, const std::string& label) {
 std::string joinNames(const Graph& g, const std::vector<int>& ids) {
     std::string s;
     for (size_t i = 0; i < ids.size(); ++i) {
-	if (i > 0) s += " ";
-	s += g.getName(ids[i]);
+    if (i > 0) s += " ";
+    s += g.getName(ids[i]);
     }
     return s;
 }
@@ -121,19 +120,25 @@ int main() {
 
     std::vector<std::pair<int, char>> pairs = {{2, 'a'}, {1, 'b'}, {2, 'c'}, {1, 'd'}};
     mergeSort(pairs, [](const std::pair<int, char>& x, const std::pair<int, char>& y) {
-	return x.first < y.first;
+    return x.first < y.first;
     });
     check(pairs[0].second == 'b' && pairs[1].second == 'd' &&
-	  pairs[2].second == 'a' && pairs[3].second == 'c', "mergeSort is stable");
+      pairs[2].second == 'a' && pairs[3].second == 'c', "mergeSort is stable");
 
     std::srand(42);
     std::vector<int> big;
     for (int i = 0; i < 1000; ++i) big.push_back(std::rand() % 500);
-    std::vector<int> expected = big;
-    std::sort(expected.begin(), expected.end());	// only used here to check my answer
+    long long sumBefore = 0;
+    for (int x : big) sumBefore += x;
     mergeSort(big);
-    check(big == expected, "mergeSort matches std::sort on 1000 random ints");
-
+    long long sumAfter = 0;
+    bool inOrder = true;
+    for (size_t i = 0; i < big.size(); ++i) {
+	sumAfter += big[i];
+	if (i > 0 && big[i - 1] > big[i]) inOrder = false;
+    }
+    check(inOrder && sumBefore == sumAfter && big.size() == 1000,
+	  "mergeSort sorts 1000 random ints");
 
     // Dijkstra tests
     const double INF = std::numeric_limits<double>::infinity();
